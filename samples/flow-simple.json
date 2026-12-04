@@ -1,0 +1,18 @@
+{
+  "direction": "LR",
+  "groups": [
+    { "id": "validation", "label": "Validation" }
+  ],
+  "nodes": [
+    { "id": "start", "label": "Start", "shape": "rounded" },
+    { "id": "check", "label": "Valid?", "shape": "diamond", "groupId": "validation" },
+    { "id": "work", "label": "Process", "groupId": "validation" },
+    { "id": "done", "label": "Done", "shape": "ellipse" }
+  ],
+  "edges": [
+    { "from": "start", "to": "check" },
+    { "from": "check", "to": "work", "label": "yes" },
+    { "from": "check", "to": "done", "label": "no", "style": "dashed" },
+    { "from": "work", "to": "done" }
+  ]
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>graphjs editor</title>
+  <link rel="stylesheet" href="./assets/graf.viewer.css">
+  <link rel="stylesheet" href="./assets/graf.editor.css">
+  <script type="importmap">
+    {"imports":{
+      "@grafjs/core":"./assets/graf.core.js",
+      "@grafjs/text":"./assets/graf.text.js",
+      "@grafjs/viewer":"./assets/graf.viewer.js",
+      "@grafjs/editor":"./assets/graf.editor.js"}}
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body { font: 13px/1.4 "Segoe UI", sans-serif; color: #242424; background: #f3f5f4; }
+    #editor { width: 100%; height: 100%; }
+    .sample-bar { position: absolute; z-index: 2; top: 56px; left: 16px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 32px); }
+    .sample-select { height: 32px; max-width: calc(100vw - 32px); padding: 0 26px 0 9px; border: 1px solid #d5dad7; border-radius: 4px; background: #fff; color: inherit; font: inherit; }
+    .sample-select:focus { outline: 2px solid #16836a; outline-offset: 1px; }
+    .editor-error { position: absolute; z-index: 2; top: 96px; left: 16px; margin: 0; color: #b42318; }
+    .editor-error[hidden] { display: none; }
+    @media (max-width: 480px) {
+      .sample-bar { top: 56px; left: 8px; }
+      .editor-error { top: 96px; left: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="editor" aria-label="Graph editor"></main>
+  <script type="module">
+    import { Graf, applyLayoutSpec } from '@grafjs/core';
+    import { parseDot } from '@grafjs/text';
+    import { Editor } from '@grafjs/editor';
+
+    const sources = {
+      'flow-simple': {
+        spec: './samples/flow-simple.json',
+        dot: './samples/flow-simple.dot',
+      },
+      'flow-complex': {
+        spec: './samples/flow-complex.json',
+        dot: './samples/flow-complex.dot',
+        layout: {
+          custom: './samples/flow-complex.custom.layout.json',
+        },
+      },
+    };
+    const editor = new Editor(document.getElementById('editor'));
+    const sampleSelect = document.createElement('select');
+    sampleSelect.className = 'sample-select';
+    sampleSelect.setAttribute('aria-label', 'Graph sample');
+    sampleSelect.innerHTML = '<option value="flow-simple">Simple flow</option><option value="flow-complex">Complex flow</option>';
+    const formatSelect = document.createElement('select');
+    formatSelect.className = 'sample-select';
+    formatSelect.setAttribute('aria-label', 'Source format');
+    formatSelect.innerHTML = '<option value="spec">JSON spec</option><option value="dot">DOT</option>';
+    const layoutSelect = document.createElement('select');
+    layoutSelect.className = 'sample-select';
+    layoutSelect.setAttribute('aria-label', 'Layout source');
+    layoutSelect.innerHTML = '<option value="auto">Auto layout</option><option value="custom">Custom layout</option>';
+    const sampleBar = document.createElement('div');
+    sampleBar.className = 'sample-bar';
+    sampleBar.append(sampleSelect, formatSelect, layoutSelect);
+    editor.shell.append(sampleBar);
+
+    const error = document.createElement('p');
+    error.className = 'editor-error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    editor.shell.append(error);
+
+    const savedGrafs = new Map();
+    let activeSample = null;
+    let loadRequest = 0;
+
+    async function loadSample() {
+      const request = ++loadRequest;
+      if (activeSample) savedGrafs.set(activeSample, JSON.stringify(editor.graf));
+      const sampleKey = sampleSelect.value;
+      const formatKey = formatSelect.value;
+      const layoutKey = layoutSelect.value;
+      const key = `${sampleKey}:${formatKey}:${layoutKey}`;
+      error.hidden = true;
+
+      const saved = savedGrafs.get(key);
+      if (saved) {
+        editor.setGraf(Graf.fromJSON(saved), { fit: true });
+        editor.undoStack.length = 0;
+        editor.redoStack.length = 0;
+        activeSample = key;
+        return;
+      }
+
+      try {
+        const source = sources[sampleKey][formatKey];
+        const response = await fetch(source);
+        if (!response.ok) throw new Error(`Could not load ${source}`);
+        const content = await response.text();
+        let spec;
+        if (formatKey === 'spec') spec = JSON.parse(content);
+        else {
+          const parsed = parseDot(content);
+          if (!parsed) throw new SyntaxError('Invalid DOT graph');
+          if (parsed.errors.length) throw new SyntaxError(parsed.errors.join('\n'));
+          spec = parsed.spec;
+        }
+        const graf = new Graf(spec);
+        const layoutSource = sources[sampleKey].layout?.[layoutKey];
+        if (layoutSource) {
+          const layoutResponse = await fetch(layoutSource);
+          if (!layoutResponse.ok) throw new Error(`Could not load ${layoutSource}`);
+          applyLayoutSpec(graf, await layoutResponse.json(), { replace: layoutKey === 'custom' });
+        }
+        if (request !== loadRequest) return;
+        editor.setGraf(graf, { fit: true });
+        editor.undoStack.length = 0;
+        editor.redoStack.length = 0;
+        activeSample = key;
+      } catch (reason) {
+        if (request !== loadRequest) return;
+        error.textContent = reason.message;
+        error.hidden = false;
+      }
+    }
+
+    sampleSelect.addEventListener('change', loadSample);
+    formatSelect.addEventListener('change', loadSample);
+    layoutSelect.addEventListener('change', loadSample);
+    loadSample();
+  </script>
+</body>
+</html>

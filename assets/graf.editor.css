@@ -1,0 +1,28 @@
+.ud-editor { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; outline: none; font: 13px Helvetica, Arial, sans-serif; color: #222; }
+.ud-main { flex: 1; display: flex; min-height: 0; }
+.ud-canvas { flex: 1; background-color: #fff; background-image: radial-gradient(#d8d8d8 1px, transparent 1px); background-size: 20px 20px; }
+.ud-canvas.ud-connecting { cursor: crosshair; }
+.ud-canvas.ud-connecting .node { cursor: crosshair; }
+.ud-toolbar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.ud-toolbar button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #333; cursor: pointer; }
+.ud-toolbar button:hover:not(:disabled) { background: #f0f0f0; }
+.ud-toolbar button.active { background: #e8f0fe; color: #1a73e8; }
+.ud-toolbar button:disabled { opacity: .35; cursor: default; }
+.ud-sep { width: 1px; height: 20px; background: #e0e0e0; margin: 0 4px; }
+.ud-menu { position: absolute; top: 44px; right: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); padding: 4px; }
+.ud-menu[hidden] { display: none; }
+.ud-menu button { width: auto; height: auto; padding: 6px 14px; font-size: 12px; justify-content: start; }
+.ud-props { position: absolute; top: 64px; right: 12px; width: 200px; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.ud-props[hidden] { display: none; }
+.ud-props textarea, .ud-props select, .ud-props input[type=number] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d5d5d5; border-radius: 6px; font: inherit; resize: none; background: #fff; }
+.ud-props textarea:focus, .ud-props select:focus, .ud-props input:focus { outline: 2px solid #1a73e8; outline-offset: -1px; }
+.ud-row { display: flex; gap: 6px; align-items: center; }
+.ud-row input[type=color] { width: 32px; height: 28px; padding: 0; border: 1px solid #d5d5d5; border-radius: 6px; background: #fff; flex: none; }
+.ud-row input[type=number] { min-width: 0; }
+.ud-code-pane { width: 38%; min-width: 240px; display: flex; flex-direction: column; border-left: 1px solid #e3e3e3; background: #fafafa; }
+.ud-code-pane[hidden] { display: none; }
+.ud-code-tabs { display: flex; flex: none; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid #e3e3e3; background: #fff; }
+.ud-code-tabs button { padding: 6px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #555; font: inherit; cursor: pointer; }
+.ud-code-tabs button.active { border-bottom-color: #16836a; color: #222; }
+.ud-text { width: 100%; min-width: 0; min-height: 0; flex: 1; box-sizing: border-box; border: 0; padding: 12px; font: 13px/1.5 Consolas, monospace; resize: none; outline: none; background: #fafafa; }
+.ud-text.error { box-shadow: inset 3px 0 #d93025; }

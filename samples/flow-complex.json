@@ -1,0 +1,28 @@
+{
+  "groups": [
+    { "id": "agentic-system", "label": "Agentic_AI_System" }
+  ],
+  "nodes": [
+    { "id": "user", "label": "User / Learner", "x": 360, "y": 0, "w": 150, "h": 56 },
+    { "id": "feedback", "label": "Feedback Loop", "x": 360, "y": 100, "w": 150, "h": 56 },
+    { "id": "rejection", "label": "Rejection Tracking Module\nAgent", "groupId": "agentic-system", "x": 20, "y": 210, "w": 210, "h": 76 },
+    { "id": "analytics", "label": "Analytics Engine Agent", "groupId": "agentic-system", "x": 340, "y": 210, "w": 210, "h": 56 },
+    { "id": "knowledge", "label": "Shared Knowledge Base", "groupId": "agentic-system", "x": 260, "y": 350, "w": 190, "h": 56 },
+    { "id": "weighting", "label": "Competency Weighting\nSystem Agent", "groupId": "agentic-system", "x": 80, "y": 470, "w": 190, "h": 76 },
+    { "id": "practice", "label": "Practice Module\nRecommender Agent", "groupId": "agentic-system", "x": 410, "y": 570, "w": 210, "h": 76 },
+    { "id": "stakeholders", "label": "Stakeholders / Managers", "x": -220, "y": 350, "w": 190, "h": 56 }
+  ],
+  "edges": [
+    { "from": "user", "to": "feedback", "label": "Interactions, Assessments" },
+    { "from": "feedback", "to": "rejection", "points": [{ "x": 300, "y": 150 }, { "x": 120, "y": 190 }] },
+    { "from": "feedback", "to": "analytics" },
+    { "from": "rejection", "to": "knowledge", "label": "Recurring Issues, Critical\nEscalated Feedback", "points": [{ "x": 250, "y": 310 }, { "x": 300, "y": 330 }] },
+    { "from": "analytics", "to": "knowledge", "label": "Competency Trends,\nPattern Insights", "points": [{ "x": 540, "y": 300 }, { "x": 500, "y": 330 }] },
+    { "from": "knowledge", "to": "weighting", "points": [{ "x": 220, "y": 430 }] },
+    { "from": "weighting", "to": "practice", "label": "Updated Skill Priorities", "points": [{ "x": 350, "y": 550 }] },
+    { "from": "analytics", "to": "practice", "label": "Model Updates", "points": [{ "x": 580, "y": 300 }, { "x": 580, "y": 520 }] },
+    { "from": "practice", "to": "knowledge", "label": "Learning Outcomes, Usage\nSignals", "points": [{ "x": 570, "y": 520 }, { "x": 470, "y": 440 }] },
+    { "from": "practice", "to": "user", "label": "Personalized Learning Paths", "points": [{ "x": 680, "y": 540 }, { "x": 680, "y": 40 }] },
+    { "from": "rejection", "to": "stakeholders" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@grafjs/site-examples",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "example": "node api.mjs"
+  }
+}
