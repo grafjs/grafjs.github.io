@@ -1,0 +1,17 @@
+digraph Flow {
+  graph [rankdir=LR]
+
+  start [label="Start", style=rounded]
+
+  subgraph cluster_validation {
+    graph [label="Validation"]
+    check [label="Valid?", shape=diamond]
+    work [label="Process"]
+  }
+  done [label="Done", shape=ellipse]
+
+  start -> check
+  check -> work [label="yes"]
+  check -> done [label="no", style=dashed]
+  work -> done
+}

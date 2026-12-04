@@ -1,0 +1,29 @@
+﻿digraph AgenticSystem {
+  graph [rankdir=TB]
+  node [shape=box, color=#d9d4f2, fillcolor=#ececff]
+
+  user [label="User / Learner", width=2.083333, height=0.777778, pos="435,-28!"]
+  feedback [label="Feedback Loop", width=2.083333, height=0.777778, pos="435,-128!"]
+
+  subgraph cluster_agents {
+    graph [label="Agentic_AI_System", color=#c9c94a, fillcolor=#ffffd8]
+    rejection [label="Rejection Tracking Module\nAgent", width=2.916667, height=1.055556, pos="125,-248!"]
+    analytics [label="Analytics Engine Agent", width=2.916667, height=0.777778, pos="445,-238!"]
+    knowledge [label="Shared Knowledge Base", width=2.638889, height=0.777778, pos="355,-378!"]
+    weighting [label="Competency Weighting\nSystem Agent", width=2.638889, height=1.055556, pos="175,-508!"]
+    practice [label="Practice Module\nRecommender Agent", width=2.916667, height=1.055556, pos="515,-608!"]
+  }
+  stakeholders [label="Stakeholders / Managers", width=2.638889, height=0.777778, pos="-125,-378!"]
+
+  user -> feedback [label="Interactions, Assessments"]
+  feedback -> rejection [pos="300,-150 120,-190"]
+  feedback -> analytics
+  rejection -> knowledge [label="Recurring Issues, Critical\nEscalated Feedback", pos="250,-310 300,-330"]
+  analytics -> knowledge [label="Competency Trends,\nPattern Insights", pos="540,-300 500,-330"]
+  knowledge -> weighting [pos="220,-430"]
+  weighting -> practice [label="Updated Skill Priorities", pos="350,-550"]
+  analytics -> practice [label="Model Updates", pos="580,-300 580,-520"]
+  practice -> knowledge [label="Learning Outcomes, Usage\nSignals", pos="570,-520 470,-440"]
+  practice -> user [label="Personalized Learning Paths", pos="680,-540 680,-40"]
+  rejection -> stakeholders
+}
