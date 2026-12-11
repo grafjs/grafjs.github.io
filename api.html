@@ -4,42 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>graphjs api</title>
+  <link rel="stylesheet" href="./assets/graf.menu.css">
   <style>
     html, body { margin: 0; height: 100%; }
     body { font: 13px/1.4 "Segoe UI", sans-serif; color: #242424; background: #f3f5f4; }
-    select { height: 30px; max-width: calc(100vw - 48px); padding: 0 26px 0 9px; border: 1px solid #d5dad7; border-radius: 4px; background: #fff; color: inherit; font: inherit; }
-    select:focus { outline: 2px solid #16836a; outline-offset: 1px; }
-    main { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; box-sizing: border-box; padding: 16px; }
-    .sample-control { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
+    main { display: flex; flex-direction: column; width: 100%; height: 100%; box-sizing: border-box; }
     #preview { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #fff; border: 1px solid #dfe3e1; }
     #preview svg { display: block; width: 100%; height: 100%; }
     .preview-error { margin: 16px; color: #b42318; }
-    @media (max-width: 480px) {
-      main { padding: 8px; }
-    }
   </style>
 </head>
 <body>
   <main>
-    <div class="sample-control">
-      <select id="sample" aria-label="Graf sample">
-        <option value="flow-simple">Simple flow</option>
-        <option value="flow-complex">Complex flow</option>
-      </select>
-      <select id="format" aria-label="Source format">
-        <option value="spec">JSON spec</option>
-        <option value="dot">DOT</option>
-      </select>
-      <select id="layout" aria-label="Layout source">
-        <option value="auto">Auto layout</option>
-        <option value="custom">Custom layout</option>
-      </select>
-    </div>
+    <div id="menu" class="gm-menubar"></div>
     <div id="preview" aria-label="Rendered graf"></div>
   </main>
   <script type="module">
     import { Graf, renderSVG, applyLayout, applyLayoutSpec } from './assets/graf.core.js';
-    import { parseDot } from './assets/graf.text.js';
+    import { dotText } from './assets/graf.text.js';
+    import { Menu } from './assets/graf.menu.js';
 
     const sources = {
       'flow-simple': {
@@ -55,31 +38,67 @@
       }
     };
     const preview = document.getElementById('preview');
-    const sample = document.getElementById('sample');
-    const format = document.getElementById('format');
-    const layout = document.getElementById('layout');
+    const menu = { values: { sample: 'flow-simple', format: 'spec', layout: 'auto', preset: 'layered' } };
+    for (const [label, id, options] of [
+      ['Sample', 'sample', [['flow-simple', 'Simple'], ['flow-complex', 'Complex']]],
+      ['Format', 'format', [['spec', 'JSON'], ['dot', 'DOT']]],
+    ]) {
+      const instance = new Menu({
+        label,
+        items: [{ id, type: 'radio', options: options.map(([value, text]) => ({ value, label: text })) }],
+        onChange: (key, value) => { menu.values[key] = value; render(); },
+      });
+      document.getElementById('menu').append(instance.element);
+    }
+    const layoutMenu = new Menu({
+      label: 'Layout',
+      items: [
+        { id: 'layout', type: 'radio', value: 'auto', options: [
+          { value: 'auto', label: 'Auto' },
+        ] },
+        { id: 'layout', type: 'radio', title: 'Preset', value: 'auto', options: [
+          { value: 'layered', label: 'Layered' },
+          { value: 'grid', label: 'Grid' },
+          { value: 'circle', label: 'Circle' },
+        ] },
+        { id: 'layout', type: 'radio', value: 'auto', options: [
+          { value: 'custom', label: 'Custom' },
+        ] },
+      ],
+      onChange: (key, value) => {
+        menu.values[key] = value;
+        if (['layered', 'grid', 'circle'].includes(value)) menu.values.preset = value;
+        render();
+      },
+    });
+    document.getElementById('menu').append(layoutMenu.element);
     async function render() {
       try {
-        const source = sources[sample.value][format.value];
+        const { sample, format } = menu.values;
+        const layout = menu.values.layout;
+        const presetSelected = ['layered', 'grid', 'circle'].includes(layout);
+        const source = sources[sample][format];
         const response = await fetch(source);
         if (!response.ok) throw new Error(`Could not load ${source}`);
         const content = await response.text();
         let spec;
-        if (format.value === 'spec') spec = JSON.parse(content);
+        if (format === 'spec') spec = JSON.parse(content);
         else {
-          const parsed = parseDot(content);
+          const parsed = dotText.parse(content);
           if (!parsed) throw new SyntaxError('Invalid DOT graph');
           if (parsed.errors.length) throw new SyntaxError(parsed.errors.join('\n'));
           spec = parsed.spec;
         }
         const graf = new Graf(spec);
-        const layoutSource = sources[sample.value].layout?.[layout.value];
-        if (layoutSource) {
+        const layoutSource = layout === 'custom' ? sources[sample].layout?.custom : null;
+        if (layout === 'custom' && layoutSource) {
           const layoutResponse = await fetch(layoutSource);
           if (!layoutResponse.ok) throw new Error(`Could not load ${layoutSource}`);
-          applyLayoutSpec(graf, await layoutResponse.json(), { replace: layout.value === 'custom' });
+          applyLayoutSpec(graf, await layoutResponse.json(), { replace: true });
         }
-        preview.innerHTML = renderSVG(applyLayout(graf, 'layered'), { background: '#fff' });
+        const selectedLayout = presetSelected ? layout : layout === 'custom' && layoutSource ? null : 'layered';
+        if (selectedLayout) applyLayout(graf, selectedLayout);
+        preview.innerHTML = renderSVG(graf, { background: '#fff' });
       } catch (error) {
         preview.replaceChildren();
         const message = document.createElement('p');
@@ -89,9 +108,6 @@
       }
     }
 
-    sample.addEventListener('change', render);
-    format.addEventListener('change', render);
-    layout.addEventListener('change', render);
     render();
   </script>
 </body>

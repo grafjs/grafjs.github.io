@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Graf, applyLayout, renderSVG } from './assets/graf.core.js';
-import { parseDot } from './assets/graf.text.js';
+import { dotText } from './assets/graf.text.js';
 
 for (const sample of ['flow-simple', 'flow-complex']) {
   for (const format of ['spec', 'dot']) {
@@ -9,7 +9,7 @@ for (const sample of ['flow-simple', 'flow-complex']) {
     let spec;
     if (format === 'spec') spec = JSON.parse(content);
     else {
-      const parsed = parseDot(content);
+      const parsed = dotText.parse(content);
       if (!parsed) throw new SyntaxError(`Invalid DOT graph in ${sample}`);
       if (parsed.errors.length) throw new SyntaxError(parsed.errors.join('\n'));
       spec = parsed.spec;
